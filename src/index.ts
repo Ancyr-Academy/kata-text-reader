@@ -1,22 +1,15 @@
 import path from "path";
-import fs from "fs";
+import { SourceReader } from "./source-reader.js";
+import { createFsReader } from "./create-fs-reader.js";
+import { createGithubReader } from "./create-github-reader.js";
 
 async function main(
-  textPath: string | null,
-  githubRepository: string | null,
-  githubBranch: string | null,
-  githubPath: string | null,
+  reader: SourceReader,
   lines: string | null,
   removeIndentation: boolean,
   asJson: boolean,
 ) {
-  let text = "";
-  if (textPath !== null) {
-    text = fs.readFileSync(textPath, "utf-8");
-  } else {
-    const fullPath = `https://raw.githubusercontent.com/${githubRepository}/${githubBranch}/${githubPath}`;
-    text = await fetch(fullPath).then((e) => e.text());
-  }
+  let text = await reader();
 
   let textLines = text.split("\n");
 
@@ -57,10 +50,7 @@ async function main(
 
 const runText = () =>
   main(
-    path.resolve("samples", "mobydick.txt"),
-    null,
-    null,
-    null,
+    createFsReader(path.resolve("samples", "mobydick.txt")),
     null,
     false,
     true,
@@ -68,10 +58,7 @@ const runText = () =>
 
 const runGithub = () =>
   main(
-    null,
-    "facebook/react",
-    "main",
-    ".eslintrc.js",
+    createGithubReader("facebook/react", "main", ".eslintrc.js"),
     "10-12, 15, 17-20",
     true,
     false,
