@@ -5,11 +5,14 @@ import { createGithubReader } from "./create-github-reader.js";
 import { OutputFormatter } from "./output-formatter.js";
 import { textOutputFormatter } from "./text-output-formatter.js";
 import { jsonOutputFormatter } from "./json-output-formatter.js";
+import { Formatter } from "./formatter.js";
+import { noopFormatter } from "./noop-formatter.js";
+import { indentRemovalFormatter } from "./indent-removal-formatter.js";
 
 async function main(
   reader: SourceReader,
   lines: string | null,
-  removeIndentation: boolean,
+  formatter: Formatter,
   outputFormatter: OutputFormatter,
 ) {
   let text = await reader();
@@ -38,9 +41,7 @@ async function main(
     textLines = selectedLines;
   }
 
-  if (removeIndentation) {
-    textLines = textLines.map((line) => line.trimStart());
-  }
+  textLines = formatter(textLines);
 
   return outputFormatter(textLines.join("\n"));
 }
@@ -49,7 +50,7 @@ const runText = () =>
   main(
     createFsReader(path.resolve("samples", "mobydick.txt")),
     null,
-    false,
+    noopFormatter,
     textOutputFormatter,
   );
 
@@ -57,7 +58,7 @@ const runGithub = () =>
   main(
     createGithubReader("facebook/react", "main", ".eslintrc.js"),
     "10-12, 15, 17-20",
-    true,
+    indentRemovalFormatter,
     jsonOutputFormatter,
   );
 
