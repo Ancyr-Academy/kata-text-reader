@@ -18,13 +18,14 @@ async function main(
   formatter: Formatter,
   outputFormat: OutputFormat,
 ) {
-  let text = await source.readText();
+  const sourceText = await source.readText();
 
-  let textLines = text.split("\n");
-  textLines = lineSelector.selectLines(textLines);
-  textLines = formatter.format(textLines);
+  const lines = sourceText.split("\n");
+  const selectedLines = lineSelector.selectLines(lines);
+  const formattedLines = formatter.format(selectedLines);
+  const finalText = formattedLines.join("\n");
 
-  return outputFormat.toText(textLines.join("\n"));
+  return outputFormat.toText(finalText);
 }
 
 const runText = () =>
