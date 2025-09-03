@@ -5,22 +5,9 @@ import { GithubSource } from "./github-source.js";
 import { OutputFormat } from "./output-format.js";
 import { TextOutputFormat } from "./text-output-format.js";
 import { JsonOutputFormat } from "./json-output-format.js";
-
-interface Formatter {
-  format(lines: string[]): string[];
-}
-
-class NoFormatting implements Formatter {
-  format(lines: string[]): string[] {
-    return lines;
-  }
-}
-
-class IndentationFormatter implements Formatter {
-  format(lines: string[]): string[] {
-    return lines.map((line) => line.trimStart());
-  }
-}
+import { Formatter } from "./formatter.js";
+import { NoFormatting } from "./no-formatting.js";
+import { IndentationFormatter } from "./indentation-formatter.js";
 
 async function main(
   source: Source,
