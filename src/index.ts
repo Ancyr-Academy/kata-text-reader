@@ -1,22 +1,15 @@
 import path from "path";
-import fs from "fs";
+import { Source } from "./source.js";
+import { FilesystemSource } from "./filesystem-source.js";
+import { GithubSource } from "./github-source.js";
 
 async function main(
-  textPath: string | null,
-  githubRepository: string | null,
-  githubBranch: string | null,
-  githubPath: string | null,
+  source: Source,
   lines: string | null,
   removeIndentation: boolean,
   asJson: boolean,
 ) {
-  let text = "";
-  if (textPath !== null) {
-    text = fs.readFileSync(textPath, "utf-8");
-  } else {
-    const fullPath = `https://raw.githubusercontent.com/${githubRepository}/${githubBranch}/${githubPath}`;
-    text = await fetch(fullPath).then((e) => e.text());
-  }
+  let text = await source.readText();
 
   let textLines = text.split("\n");
 
@@ -57,10 +50,7 @@ async function main(
 
 const runText = () =>
   main(
-    path.resolve("samples", "mobydick.txt"),
-    null,
-    null,
-    null,
+    new FilesystemSource(path.resolve("samples", "mobydick.txt")),
     null,
     false,
     true,
@@ -68,10 +58,7 @@ const runText = () =>
 
 const runGithub = () =>
   main(
-    null,
-    "facebook/react",
-    "main",
-    ".eslintrc.js",
+    new GithubSource("facebook/react", "main", ".eslintrc.js"),
     "10-12, 15, 17-20",
     true,
     false,
