@@ -8,39 +8,20 @@ import { JsonOutputFormat } from "./json-output-format.js";
 import { Formatter } from "./formatter.js";
 import { NoFormatting } from "./no-formatting.js";
 import { IndentationFormatter } from "./indentation-formatter.js";
+import { LineSelector } from "./line-selector.js";
+import { AllLinesSelector } from "./all-lines-selector.js";
+import { SpecificLinesSelector } from "./specific-lines-selector.js";
 
 async function main(
   source: Source,
-  lines: string | null,
+  lineSelector: LineSelector,
   formatter: Formatter,
   outputFormat: OutputFormat,
 ) {
   let text = await source.readText();
 
   let textLines = text.split("\n");
-
-  if (lines) {
-    const parts = lines.split(",");
-    const selectedLines: string[] = [];
-    for (const part of parts) {
-      if (part.includes("-")) {
-        const [start, end] = part.split("-").map(Number);
-        for (let i = start; i <= end; i++) {
-          if (i - 1 < textLines.length) {
-            selectedLines.push(textLines[i - 1]);
-          }
-        }
-      } else {
-        const lineNum = Number(part);
-        if (lineNum - 1 < textLines.length) {
-          selectedLines.push(textLines[lineNum - 1]);
-        }
-      }
-    }
-
-    textLines = selectedLines;
-  }
-
+  textLines = lineSelector.selectLines(textLines);
   textLines = formatter.format(textLines);
 
   return outputFormat.toText(textLines.join("\n"));
@@ -49,7 +30,7 @@ async function main(
 const runText = () =>
   main(
     new FilesystemSource(path.resolve("samples", "mobydick.txt")),
-    null,
+    new AllLinesSelector(),
     new NoFormatting(),
     new TextOutputFormat(),
   );
@@ -57,7 +38,7 @@ const runText = () =>
 const runGithub = () =>
   main(
     new GithubSource("facebook/react", "main", ".eslintrc.js"),
-    "10-12, 15, 17-20",
+    new SpecificLinesSelector("10-12, 15, 17-20"),
     new IndentationFormatter(),
     new JsonOutputFormat(),
   );
