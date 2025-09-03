@@ -2,12 +2,15 @@ import path from "path";
 import { Source } from "./source.js";
 import { FilesystemSource } from "./filesystem-source.js";
 import { GithubSource } from "./github-source.js";
+import { OutputFormat } from "./output-format.js";
+import { TextOutputFormat } from "./text-output-format.js";
+import { JsonOutputFormat } from "./json-output-format.js";
 
 async function main(
   source: Source,
   lines: string | null,
   removeIndentation: boolean,
-  asJson: boolean,
+  outputFormat: OutputFormat,
 ) {
   let text = await source.readText();
 
@@ -39,13 +42,7 @@ async function main(
     textLines = textLines.map((line) => line.trimStart());
   }
 
-  if (asJson) {
-    return JSON.stringify({
-      text: textLines.join("\n"),
-    });
-  } else {
-    return textLines.join("\n");
-  }
+  return outputFormat.toText(textLines.join("\n"));
 }
 
 const runText = () =>
@@ -53,7 +50,7 @@ const runText = () =>
     new FilesystemSource(path.resolve("samples", "mobydick.txt")),
     null,
     false,
-    true,
+    new TextOutputFormat(),
   );
 
 const runGithub = () =>
@@ -61,7 +58,7 @@ const runGithub = () =>
     new GithubSource("facebook/react", "main", ".eslintrc.js"),
     "10-12, 15, 17-20",
     true,
-    false,
+    new JsonOutputFormat(),
   );
 
 const result = await runGithub();
