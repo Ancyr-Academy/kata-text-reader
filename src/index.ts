@@ -2,12 +2,15 @@ import path from "path";
 import { SourceReader } from "./source-reader.js";
 import { createFsReader } from "./create-fs-reader.js";
 import { createGithubReader } from "./create-github-reader.js";
+import { OutputFormatter } from "./output-formatter.js";
+import { textOutputFormatter } from "./text-output-formatter.js";
+import { jsonOutputFormatter } from "./json-output-formatter.js";
 
 async function main(
   reader: SourceReader,
   lines: string | null,
   removeIndentation: boolean,
-  asJson: boolean,
+  outputFormatter: OutputFormatter,
 ) {
   let text = await reader();
 
@@ -39,13 +42,7 @@ async function main(
     textLines = textLines.map((line) => line.trimStart());
   }
 
-  if (asJson) {
-    return JSON.stringify({
-      text: textLines.join("\n"),
-    });
-  } else {
-    return textLines.join("\n");
-  }
+  return outputFormatter(textLines.join("\n"));
 }
 
 const runText = () =>
@@ -53,7 +50,7 @@ const runText = () =>
     createFsReader(path.resolve("samples", "mobydick.txt")),
     null,
     false,
-    true,
+    textOutputFormatter,
   );
 
 const runGithub = () =>
@@ -61,7 +58,7 @@ const runGithub = () =>
     createGithubReader("facebook/react", "main", ".eslintrc.js"),
     "10-12, 15, 17-20",
     true,
-    false,
+    jsonOutputFormatter,
   );
 
 const result = await runGithub();
