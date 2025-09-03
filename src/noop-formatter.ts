@@ -1,4 +1,4 @@
 import { Formatter } from "./formatter.js";
-import { identity } from "./identity.js";
+import { identity } from "./utils.js";
 
 export const noopFormatter: Formatter = identity;

@@ -11,21 +11,17 @@ import { indentRemovalFormatter } from "./indent-removal-formatter.js";
 import { LineSelector } from "./line-selector.js";
 import { allLinesSelector } from "./all-lines-selector.js";
 import { specificLinesSelector } from "./specific-lines-selector.js";
+import { joinLines, pipe, splitLines } from "./utils.js";
 
-async function main(
-  reader: SourceReader,
-  linesSelector: LineSelector,
-  formatter: Formatter,
-  outputFormatter: OutputFormatter,
-) {
-  let text = await reader();
-
-  let textLines = linesSelector(text.split("\n"));
-
-  textLines = formatter(textLines);
-
-  return outputFormatter(textLines.join("\n"));
-}
+const main = (
+  readLines: SourceReader,
+  selectLines: LineSelector,
+  format: Formatter,
+  output: OutputFormatter,
+) =>
+  readLines().then((text) =>
+    pipe(splitLines, selectLines, format, joinLines, output)(text),
+  );
 
 const runText = () =>
   main(
