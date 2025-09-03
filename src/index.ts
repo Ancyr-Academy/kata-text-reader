@@ -6,10 +6,26 @@ import { OutputFormat } from "./output-format.js";
 import { TextOutputFormat } from "./text-output-format.js";
 import { JsonOutputFormat } from "./json-output-format.js";
 
+interface Formatter {
+  format(lines: string[]): string[];
+}
+
+class NoFormatting implements Formatter {
+  format(lines: string[]): string[] {
+    return lines;
+  }
+}
+
+class IndentationFormatter implements Formatter {
+  format(lines: string[]): string[] {
+    return lines.map((line) => line.trimStart());
+  }
+}
+
 async function main(
   source: Source,
   lines: string | null,
-  removeIndentation: boolean,
+  formatter: Formatter,
   outputFormat: OutputFormat,
 ) {
   let text = await source.readText();
@@ -38,9 +54,7 @@ async function main(
     textLines = selectedLines;
   }
 
-  if (removeIndentation) {
-    textLines = textLines.map((line) => line.trimStart());
-  }
+  textLines = formatter.format(textLines);
 
   return outputFormat.toText(textLines.join("\n"));
 }
@@ -49,7 +63,7 @@ const runText = () =>
   main(
     new FilesystemSource(path.resolve("samples", "mobydick.txt")),
     null,
-    false,
+    new NoFormatting(),
     new TextOutputFormat(),
   );
 
@@ -57,7 +71,7 @@ const runGithub = () =>
   main(
     new GithubSource("facebook/react", "main", ".eslintrc.js"),
     "10-12, 15, 17-20",
-    true,
+    new IndentationFormatter(),
     new JsonOutputFormat(),
   );
 
